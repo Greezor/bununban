@@ -1,13 +1,15 @@
 --filter-tcp=*
     --ipset-exclude={user-ipset-exclude}
     --ipset-exclude={ipset-exclude}
-        --out-range=-d10
+        --out-range=-d3
         --payload=unknown
-            --lua-desync=condition:instances=7:iff=cond_lua:cond_code=return(len(desync.dis.payload)>0)
+            --lua-desync=drop
+            --lua-desync=condition:instances=7:iff=cond_lua:cond_code=return((len(desync.dis.payload)>0)and(replay_first(desync)))
                 --lua-desync=luaexec:code=desync.qty=math.random(6,11)
                 --lua-desync=luaexec:code=desync.tcpwin=(desync.track)and(desync.track.pos.server.tcp.winsize_calc)or(65535)
                 --lua-desync=luaexec:code=desync.badseq=desync.tcpwin*2
                 --lua-desync=repeater:instances=3:repeats=%qty
                     --lua-desync=luaexec:code=desync.domain=table.concat(array(genphrase(math.random(2,3),"-"),rndhost()),".")
                     --lua-desync=luaexec:code=desync.fakedns=create_fake_dns(desync.domain,true)
-                    --lua-desync=fake:blob=fakedns:tcp_seq=%badseq:payload=~empty
+                    --lua-desync=fake:blob=fakedns:tcp_seq=%badseq:ip_id=seq:ip_id_conn:payload=~empty
+            --lua-desync=send:ip_id=seq:ip_id_conn
