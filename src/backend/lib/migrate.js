@@ -344,4 +344,18 @@ export default async (version, addNewResources) => {
 		}
 	}
 
+	if( Bun.semver.satisfies(version, '<0.4.19') ){
+		if( addNewResources ){
+			await blobs.delete('quic_google');
+			await blobs.set('quic_google_kyber_pkn1', { active: true, syncUrl: 'https://raw.githubusercontent.com/Greezor/bununban/refs/heads/master/resources/fakes/quic_google_kyber_pkn1.bin' });
+			await blobs.set('quic_google_kyber_pkn2', { active: true, syncUrl: 'https://raw.githubusercontent.com/Greezor/bununban/refs/heads/master/resources/fakes/quic_google_kyber_pkn2.bin' });
+			await blobs.set('quic_google_kyber_pkn3', { active: true, syncUrl: 'https://raw.githubusercontent.com/Greezor/bununban/refs/heads/master/resources/fakes/quic_google_kyber_pkn3.bin' });
+
+			await settings.set('profiles', [
+				...( await settings.get('profiles') ),
+				{ name: 'fake-quic', active: true, priority: 3, syncUrl: 'https://raw.githubusercontent.com/Greezor/bununban/refs/heads/master/resources/profiles/fake-quic.sh', content: '' },
+			]);
+		}
+	}
+
 }
