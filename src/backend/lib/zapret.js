@@ -286,8 +286,6 @@ class Zapret
 			stdout: 'pipe',
 			stderr: 'pipe',
 			onExit: async () => {
-				await this.deleteWindivert();
-
 				logsWriter.end();
 
 				this.#proc = null;
