@@ -5,60 +5,63 @@
         --out-range=-d10
         --in-range=-d1
             --lua-desync=luaexec:code=desync.host=standard_hostkey(desync):nld=2
-            --lua-desync=luaexec:code=desync.is_ru=string.match(desync.host,"%.[rs]u$")or(string.match(desync.host,"%.рф$"))
+            --lua-desync=luaexec:code=desync.is_ru=string.match(desync.host,"%.[rs]u$")or(string.match(desync.host,"%.xn--p1ai$"))
             --lua-desync=luaexec:code=desync.tcpwin=(desync.track)and(desync.track.pos.server.tcp.winsize_calc)or(65535)
             --lua-desync=luaexec:code=desync.server_has_ts=cond_tcp_has_ts(desync):dir=in
-            --lua-desync=mem:get=fakehost:set=return(table.concat(array(genphrase(math.random(2,3),"-"),(desync.is_ru)and(rndruhost())or(rndhost())),".")):ttl=1000
-            --lua-desync=mem:get=tls:set=return(map("faking",not(desync.is_ru),"qty",create_shuffled_bag(arange(11,18)),"ts",math.random(-890,-1200))):key=%host:ttl=60000:touch
-            --lua-desync=timeout:ms=3000:callback=desync.tls.faking=not(desync.tls.faking):reset:cutoff_after=d1
+            --lua-desync=luaexec:code=desync.fakehost=table.concat(array(genphrase(math.random(2,3),"-"),(desync.is_ru)and(rndruhost())or(rndhost())),".")
+            --lua-desync=luaexec:code=desync.fakesni=create_sni_ext(desync.fakehost)
+            --lua-desync=mem:get=state:set=return(map("faking",not(desync.is_ru))):key=%host:ttl=300000:touch
+            --lua-desync=timeout:ms=5000:callback=desync.state.faking=not(desync.state.faking):reset:cutoff_after=d1
             --lua-desync=drop_rst:dir=in
-            --lua-desync=condition:instances=27:iff=cond_lua:cond_code=return(not(tls_initialized))
-                --lua-desync=luaexec:code=fake_clienthello=blob(desync,"tls_google_kyber")
-                --lua-desync=luaexec:code=pre_mutate=array()
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.fakesni=create_sni_ext(desync.fakehost)")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease1=rnd_grease()")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease2=rnd_grease()")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease3=rnd_grease()")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease4=rnd_grease()")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease_key1=map(\"group\",rnd_grease(),\"kex\",\"\x00\")")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease_ext1=map(\"type\",rnd_grease(),\"data\",\"\")")
-                --lua-desync=luaexec:code=table.insert(pre_mutate,"desync.grease_ext2=map(\"type\",rnd_grease(),\"data\",\"\x00\")")
-                --lua-desync=luaexec:code=pre_mutate=table.concat(pre_mutate,";")
-                --lua-desync=luaexec:code=mutate_ops=array()
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"rnd(handshake.[1].dis.random),rnd(handshake.[1].dis.session_id)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"rnd(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=4588].kex),rnd(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=29].kex)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.cipher_suites.[=is_grease]),insert(handshake.[1].dis.cipher_suites.[1],grease1)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"supported_groups\"].dis.list.[=is_grease]),insert(handshake.[1].dis.ext.[name=\"supported_groups\"].dis.list.[1],grease2)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"supported_versions\"].dis.list.[=is_grease]),insert(handshake.[1].dis.ext.[name=\"supported_versions\"].dis.list.[1],grease3)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"signature_algorithms\"].dis.list.[=is_grease]),insert(handshake.[1].dis.ext.[name=\"signature_algorithms\"].dis.list.[1],grease4)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=is_grease]),insert(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[1],grease_key1)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[type=is_grease])")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"encrypted_client_hello\"])")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"encrypted_server_name\"])")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"remove(handshake.[1].dis.ext.[name=\"server_name\"]),insert(handshake.[1].dis.ext.[1],fakesni)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"shuffle(handshake.[1].dis.ext)")
-                --lua-desync=luaexec:code=table.insert(mutate_ops,"insert(handshake.[1].dis.ext.[1],grease_ext1),insert(handshake.[1].dis.ext.[],grease_ext2)")
-                --lua-desync=luaexec:code=mutate_ops=table.concat(mutate_ops,",")
+            --lua-desync=condition:instances=30:iff=cond_lua:cond_code=return(not(tls_initialized))
+                --lua-desync=luaexec:code=tls_pre_mutate=array()
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease1=rnd_grease()")
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease2=rnd_grease()")
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease3=rnd_grease()")
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease4=rnd_grease()")
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease_key_share=map(\"group\",rnd_grease(),\"kex\",\"\x00\")")
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease_ext1=map(\"type\",rnd_grease(),\"data\",\"\")")
+                --lua-desync=luaexec:code=table.insert(tls_pre_mutate,"desync.grease_ext2=map(\"type\",rnd_grease(),\"data\",\"\x00\")")
+                --lua-desync=luaexec:code=tls_pre_mutate=table.concat(tls_pre_mutate,";")
+                --lua-desync=luaexec:code=tls_mutate_ops=array()
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"rnd(handshake.[1].dis.random),rnd(handshake.[1].dis.session_id)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"rnd(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=4588].kex)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"rnd(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=25497].kex)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"rnd(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=29].kex)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"rnd(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=23].kex)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"rnd(handshake.[1].dis.ext.[name=\"pre_shared_key\"].data)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.cipher_suites.[=is_grease]),insert(handshake.[1].dis.cipher_suites.[1],grease1)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"supported_groups\"].dis.list.[=is_grease]),insert(handshake.[1].dis.ext.[name=\"supported_groups\"].dis.list.[1],grease2)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"supported_versions\"].dis.list.[=is_grease]),insert(handshake.[1].dis.ext.[name=\"supported_versions\"].dis.list.[1],grease3)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"signature_algorithms\"].dis.list.[=is_grease]),insert(handshake.[1].dis.ext.[name=\"signature_algorithms\"].dis.list.[1],grease4)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[group=is_grease]),insert(handshake.[1].dis.ext.[name=\"key_share\"].dis.list.[1],grease_key_share)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[type=is_grease])")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"encrypted_client_hello\"])")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"encrypted_server_name\"])")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"remove(handshake.[1].dis.ext.[name=\"server_name\"]),insert(handshake.[1].dis.ext.[],fakesni)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"shuffle(handshake.[1].dis.ext)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"insert(handshake.[1].dis.ext.[1],grease_ext1),insert(handshake.[1].dis.ext.[],grease_ext2)")
+                --lua-desync=luaexec:code=table.insert(tls_mutate_ops,"get(handshake.[1].dis.ext.[name=\"pre_shared_key\"],pre_shared_key),remove(handshake.[1].dis.ext.[name=\"pre_shared_key\"]),insert(handshake.[1].dis.ext.[],pre_shared_key)")
+                --lua-desync=luaexec:code=tls_mutate_ops=table.concat(tls_mutate_ops,",")
                 --lua-desync=luaexec:code=tls_initialized=true
             --lua-desync=condition:instances=5:iff=cond_lua:cond_code=return(bitand(desync.dis.tcp.th_flags,TH_SYN+TH_ACK)==TH_SYN)
-                --lua-desync=luaexec:code=%pre_mutate
-                --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=fake_clienthello:ops=%mutate_ops
-                --lua-desync=luaexec:code=fake_clienthello=desync.fake_clienthello
-                --lua-desync=luaexec:code=desync.qty=desync.tls.qty()
-                --lua-desync=syndata:blob=fake_clienthello:repeats=%qty:ip_id=seq:ip_id_conn
+                --lua-desync=luaexec:code=%tls_pre_mutate
+                --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=tls_google_kyber:ops=%tls_mutate_ops
+                --lua-desync=luaexec:code=desync.qty=math.random(3,6)
+                --lua-desync=repeater:instances=1:repeats=%qty
+                    --lua-desync=syndata:blob=fake_clienthello:ip_id=seq:ip_id_conn
         --in-range=x
         --payload=tls_client_hello
             --lua-desync=drop
-            --lua-desync=condition:instances=13:iff=replay_first
-                --lua-desync=condition:instances=8:iff=cond_lua:cond_code=return(desync.tls.faking)
-                    --lua-desync=luaexec:code=%pre_mutate
-                    --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=fake_clienthello:ops=%mutate_ops
-                    --lua-desync=luaexec:code=fake_clienthello=desync.fake_clienthello
-                    --lua-desync=luaexec:code=desync.qty=desync.tls.qty()
-                    --lua-desync=luaexec:code=desync.tls.ts=clamp(desync.tls.ts+math.random(-10,10),-890,-1200)
-                    --lua-desync=luaexec:code=desync.ts=(cond_tcp_has_ts(desync)and(desync.server_has_ts)and(not(desync.is_ru)))and(desync.tls.ts)or(0)
+            --lua-desync=condition:instances=12:iff=replay_first
+                --lua-desync=condition:instances=7:iff=cond_lua:cond_code=return(desync.state.faking)
+                    --lua-desync=luaexec:code=%tls_pre_mutate
+                    --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=tls_google_kyber:ops=%tls_mutate_ops
+                    --lua-desync=luaexec:code=desync.qty=math.random(3,6)
+                    --lua-desync=luaexec:code=desync.ts=(cond_tcp_has_ts(desync)and(desync.server_has_ts)and(not(desync.is_ru)))and(math.random(-890,-1200))or(0)
                     --lua-desync=luaexec:code=desync.badseq=(desync.ts==0)and(desync.tcpwin*2)or(0)
-                    --lua-desync=fake:blob=fake_clienthello:repeats=%qty:tcp_ts=%ts:tcp_seq=%badseq:ip_id=seq:ip_id_conn
+                    --lua-desync=repeater:instances=1:repeats=%qty
+                        --lua-desync=fake:blob=fake_clienthello:tcp_ts=%ts:tcp_seq=%badseq:ip_id=seq:ip_id_conn
                 --lua-desync=per_instance_condition:instances=3
                     --lua-desync=luaexec:code=desync.splitpos=resolve_pos(desync.reasm_data,desync.l7payload,"midsld"):cond=cond_lua:cond_code=return(not(desync.is_ru))
                     --lua-desync=multisplit:pos=%splitpos:ip_id=seq:ip_id_conn:cond=cond_lua:cond_code=return(desync.splitpos)
