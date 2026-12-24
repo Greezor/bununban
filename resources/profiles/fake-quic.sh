@@ -39,7 +39,7 @@
         --lua-desync=luaexec:code=desync.parts=array(blob(desync,"quic_google_kyber_pkn1"),blob(desync,"quic_google_kyber_pkn2"),blob(desync,"quic_google_kyber_pkn3"))
         --lua-desync=quic_unpack:blobs=parts:data=quic_google_clienthello
         --lua-desync=luaexec:code=quic_google_clienthello=desync.quic_google_clienthello
-    --lua-desync=luaexec:code=desync.qty=math.random(3,4)
+    --lua-desync=luaexec:code=desync.qty=math.random(6,7)
     --lua-desync=repeater:instances=5:repeats=%qty
         --lua-desync=luaexec:code=%quic_pre_mutate
         --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=quic_google_clienthello:ops=%quic_mutate_ops

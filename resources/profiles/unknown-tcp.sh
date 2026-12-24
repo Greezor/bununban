@@ -5,7 +5,7 @@
         --payload=unknown
             --lua-desync=drop
             --lua-desync=condition:instances=7:iff=cond_lua:cond_code=return((len(desync.dis.payload)>0)and(replay_first(desync)))
-                --lua-desync=luaexec:code=desync.qty=math.random(6,11)
+                --lua-desync=luaexec:code=desync.qty=math.random(6,7)
                 --lua-desync=luaexec:code=desync.tcpwin=(desync.track)and(desync.track.pos.server.tcp.winsize_calc)or(65535)
                 --lua-desync=luaexec:code=desync.badseq=desync.tcpwin*2
                 --lua-desync=repeater:instances=3:repeats=%qty
