@@ -1,6 +1,6 @@
 --template=fake-quic
-    --lua-desync=mem:get=fakehost:set=return((desync.is_ru)and(rndruhost())or(rndhost())):ttl=10000:touch
-    --lua-desync=luaexec:code=desync.fakesni=create_sni_ext(table.concat(array(genphrase(math.random(2,3),"-"),desync.fakehost),"."))
+    --lua-desync=luaexec:code=desync.fakehost=table.concat(array(genphrase(math.random(2,3),"-"),(desync.is_ru)and(rndruhost())or(rndhost())),".")
+    --lua-desync=luaexec:code=desync.fakesni=create_sni_ext(desync.fakehost)
     --lua-desync=condition:instances=33:iff=cond_lua:cond_code=return(not(quic_initialized))
         --lua-desync=luaexec:code=quic_pre_mutate=array()
         --lua-desync=luaexec:code=table.insert(quic_pre_mutate,"desync.grease1=rnd_grease()")

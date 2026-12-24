@@ -8,9 +8,9 @@
             --lua-desync=luaexec:code=desync.is_ru=string.match(desync.host,"%.[rs]u$")or(string.match(desync.host,"%.xn--p1ai$"))
             --lua-desync=luaexec:code=desync.tcpwin=(desync.track)and(desync.track.pos.server.tcp.winsize_calc)or(65535)
             --lua-desync=luaexec:code=desync.server_has_ts=cond_tcp_has_ts(desync):dir=in
+            --lua-desync=luaexec:code=desync.fakehost=table.concat(array(genphrase(math.random(2,3),"-"),(desync.is_ru)and(rndruhost())or(rndhost())),".")
+            --lua-desync=luaexec:code=desync.fakesni=create_sni_ext(desync.fakehost)
             --lua-desync=mem:get=state:set=return(map("faking",not(desync.is_ru))):key=%host:ttl=300000:touch
-            --lua-desync=mem:get=fakehost:set=return((desync.is_ru)and(rndruhost())or(rndhost())):ttl=10000:touch
-            --lua-desync=luaexec:code=desync.fakesni=create_sni_ext(table.concat(array(genphrase(math.random(2,3),"-"),desync.fakehost),"."))
             --lua-desync=timeout:ms=5000:callback=desync.state.faking=not(desync.state.faking):reset:cutoff_after=d1
             --lua-desync=drop_rst:dir=in
             --lua-desync=condition:instances=30:iff=cond_lua:cond_code=return(not(tls_initialized))
