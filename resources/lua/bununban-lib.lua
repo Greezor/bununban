@@ -1,3 +1,14 @@
+function is_nil(v) return type(v) == "nil" end
+function is_boolean(v) return type(v) == "boolean" end
+function is_number(v) return type(v) == "number" end
+function is_string(v) return type(v) == "string" end
+function is_table(v) return type(v) == "table" end
+function is_function(v) return type(v) == "function" end
+function is_thread(v) return type(v) == "thread" end
+function is_userdata(v) return type(v) == "userdata" end
+
+
+
 function uuid()
     local template ='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'
     return string.gsub(template, '[xy]', function (c)
@@ -80,28 +91,6 @@ end
 
 function clamp(val, min, max)
     return math.max(min, math.min(max, val))
-end
-
-
-
-local greases = (
-    function()
-        local g = { 2570, 6666, 10762, 14858, 18954, 23050, 27146, 31242, 35338, 39434, 43530, 47626, 51722, 55818, 59914, 64010 }
-
-        for i = 1, #g do
-            g[g[i]] = true
-        end
-
-        return g
-    end
-)()
-
-function is_grease(num)
-    return greases[num] == true
-end
-
-function rnd_grease()
-    return greases[ math.random(1, #greases) ]
 end
 
 
@@ -534,6 +523,43 @@ end
 
 
 
+local greases = { 2570, 6666, 10762, 14858, 18954, 23050, 27146, 31242, 35338, 39434, 43530, 47626, 51722, 55818, 59914, 64010 }
+
+function is_grease(id)
+    return array_search(greases, id) ~= nil
+end
+
+rnd_grease = create_shuffled_bag(greases)
+
+function gen_quic_tp_grease()
+    local b1 = 0xc0 + math.random(0, 63)
+    local b2 = math.random(0, 255)
+    local b3 = math.random(0, 255)
+    local b4 = math.random(0, 255)
+    local b5 = math.random(0, 255)
+    local b6 = math.random(0, 255)
+    local b7 = math.random(0, 255)
+    local b8 = math.random(0, 224)
+
+    local rem = (b1 % 64) % 31
+    rem = (rem * 8 + b2) % 31
+    rem = (rem * 8 + b3) % 31
+    rem = (rem * 8 + b4) % 31
+    rem = (rem * 8 + b5) % 31
+    rem = (rem * 8 + b6) % 31
+    rem = (rem * 8 + b7) % 31
+    rem = (rem * 8 + b8) % 31
+
+    b8 = b8 + ((27 - rem) % 31)
+
+    return {
+        type = string.char(b1, b2, b3, b4, b5, b6, b7, b8),
+        data = brandom(math.random(0, 15))
+    }
+end
+
+
+
 function tls_client_hello_mutate(ctx, desync)
     if not direction_check(desync) then return end
 
@@ -567,25 +593,32 @@ function tls_client_hello_mutate(ctx, desync)
 
             desync[args[2]] = value
 
-        elseif func == "set" and available then
+        elseif func == "set" and parent then
 
             parent[key] = desync[args[2]] or _G[args[2]]
 
-        elseif func == "set_str" and available then
+        elseif func == "set_str" and parent then
 
             parent[key] = args[2]
 
-        elseif func == "set_num" and available then
+        elseif func == "set_num" and parent then
 
             parent[key] = tonumber(args[2])
 
-        elseif func == "set_bool" and available then
+        elseif func == "set_bool" and parent then
 
             parent[key] = args[2] == "true"
 
-        elseif func == "set_nil" and available then
+        elseif func == "set_nil" and parent then
 
             parent[key] = nil
+
+        elseif func == "try_set" and available then
+
+            local v = desync[args[2]] or _G[args[2]]
+            if v then
+                parent[key] = v
+            end
 
         elseif func == "rnd" and available then
 
@@ -597,7 +630,10 @@ function tls_client_hello_mutate(ctx, desync)
 
         elseif func == "insert" and available then
 
-            table.insert(parent, key, desync[args[2]] or _G[args[2]])
+            local v = desync[args[2]] or _G[args[2]]
+            if v then
+                table.insert(parent, key, v)
+            end
 
         elseif func == "insert_str" and available then
 
@@ -619,13 +655,13 @@ function tls_client_hello_mutate(ctx, desync)
                 available = parent and key
             end
 
-        elseif func == "shuffle" and available then
+        elseif func == "shuffle" and value then
 
             if type(value) == "table" then
                 shuffle(value)
             end
 
-        elseif func == "clear" and available then
+        elseif func == "clear" and value then
 
             if type(value) == "table" then
                 while #value > 0 do
