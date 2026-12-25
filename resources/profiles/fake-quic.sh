@@ -40,9 +40,10 @@
         --lua-desync=quic_unpack:blobs=parts:data=quic_google_clienthello
         --lua-desync=luaexec:code=quic_google_clienthello=desync.quic_google_clienthello
     --lua-desync=luaexec:code=desync.qty=math.random(3,4)
-    --lua-desync=repeater:instances=5:repeats=%qty
+    --lua-desync=repeater:instances=6:repeats=%qty
         --lua-desync=luaexec:code=%quic_pre_mutate
         --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=quic_google_clienthello:ops=%quic_mutate_ops
+        --lua-desync=luaexec:code=desync.fake_parts=array()
         --lua-desync=quic_pack:blobs=fake_parts:data=fake_clienthello
         --lua-desync=foreach:list=fake_parts:var=fake_quic:instances=1
             --lua-desync=fake:blob=fake_quic
