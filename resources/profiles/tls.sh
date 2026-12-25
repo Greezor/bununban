@@ -47,7 +47,7 @@
             --lua-desync=condition:instances=5:iff=cond_lua:cond_code=return(bitand(desync.dis.tcp.th_flags,TH_SYN+TH_ACK)==TH_SYN)
                 --lua-desync=luaexec:code=%tls_pre_mutate
                 --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=tls_google_kyber:ops=%tls_mutate_ops
-                --lua-desync=luaexec:code=desync.qty=math.random(3,6)
+                --lua-desync=luaexec:code=desync.qty=math.random(11,16)
                 --lua-desync=repeater:instances=1:repeats=%qty
                     --lua-desync=syndata:blob=fake_clienthello:ip_id=seq:ip_id_conn
         --in-range=x
@@ -57,7 +57,7 @@
                 --lua-desync=condition:instances=7:iff=cond_lua:cond_code=return(desync.state.faking)
                     --lua-desync=luaexec:code=%tls_pre_mutate
                     --lua-desync=tls_client_hello_mutate:blob=fake_clienthello:copy=tls_google_kyber:ops=%tls_mutate_ops
-                    --lua-desync=luaexec:code=desync.qty=math.random(3,6)
+                    --lua-desync=luaexec:code=desync.qty=math.random(11,16)
                     --lua-desync=luaexec:code=desync.ts=(cond_tcp_has_ts(desync)and(desync.server_has_ts)and(not(desync.is_ru)))and(math.random(-890,-1200))or(0)
                     --lua-desync=luaexec:code=desync.badseq=(desync.ts==0)and(desync.tcpwin*2)or(0)
                     --lua-desync=repeater:instances=1:repeats=%qty
